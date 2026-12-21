@@ -530,7 +530,7 @@ body {
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 8px 22px rgba(60, 80, 110, 0.16);
-  z-index: 3;
+  z-index: 5;
 }
 
 .tools button, .music {
@@ -544,9 +544,19 @@ body {
 }
 
 .tools button {
+  position: relative;
+  z-index: 1;
   width: 28px;
   height: 28px;
   padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.tools button[data-act="flipY"] {
+  z-index: 2;
 }
 
 .tools button.danger { color: #c94545; }
@@ -567,12 +577,30 @@ body {
 .handle.s { left: 0; top: var(--hh); cursor: ns-resize; }
 .handle.se { left: var(--hw); top: var(--hh); cursor: nwse-resize; }
 .handle.rot {
-  left: 0;
-  top: calc(var(--hh) * -1 - 18px);
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
   background: #ffe08a;
   border-color: #d7a13a;
+  color: #8a5a12;
+  font: 700 15px/20px Nunito, sans-serif;
+  text-align: center;
   cursor: grab;
 }
+
+.handle.rot-l {
+  left: calc(var(--hw) * -1 - 8px);
+  top: 0;
+}
+
+.handle.rot-l::before { content: "↺"; }
+
+.handle.rot-r {
+  left: calc(var(--hw) + 8px);
+  top: 0;
+}
+
+.handle.rot-r::before { content: "↻"; }
 
 .ghost {
   position: fixed;

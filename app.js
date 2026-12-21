@@ -126,7 +126,8 @@
       '<div class="handle e" data-mode="x"></div>' +
       '<div class="handle s" data-mode="y"></div>' +
       '<div class="handle se" data-mode="both"></div>' +
-      '<div class="handle rot" data-mode="rot"></div>';
+      '<div class="handle rot rot-l" data-mode="rotL" aria-label="Повернуть влево"></div>' +
+      '<div class="handle rot rot-r" data-mode="rotR" aria-label="Повернуть вправо"></div>';
     el.querySelector(".sprite").innerHTML = markup(catalog[item.decorId]);
     el.addEventListener("pointerdown", onOrnamentPointerDown);
     var buttons = el.querySelectorAll(".tools button");
@@ -283,7 +284,7 @@
     rect = tree.getBoundingClientRect();
     try { el.setPointerCapture(event.pointerId); } catch (error) { /* capture is optional */ }
     drag = {
-      kind: handle.dataset.mode === "rot" ? "rotate" : "resize",
+      kind: handle.dataset.mode === "rotL" || handle.dataset.mode === "rotR" ? "rotate" : "resize",
       mode: handle.dataset.mode,
       id: item.id,
       el: el,
@@ -428,7 +429,15 @@
       return;
     }
     if (!current.moved && current.kind === "move") return;
-    if (!current.moved && (current.kind === "rotate" || current.kind === "resize")) return;
+    if (!current.moved && current.kind === "resize") return;
+    if (!current.moved && current.kind === "rotate") {
+      item = state.items.get(current.id);
+      if (!item) return;
+      item.rot = (item.rot || 0) + (current.mode === "rotL" ? -15 : 15);
+      place(current.el, item);
+      publish(item);
+      return;
+    }
     item = state.items.get(current.id);
     if (!item) return;
     if (current.kind === "move" && !inTree(item.x, item.y)) {
