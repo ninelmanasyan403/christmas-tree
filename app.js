@@ -1,7 +1,10 @@
 (function () {
   var STORAGE = "christmas-tree-items-v1";
+  var CUSTOM_STORAGE = "christmas-tree-custom-v1";
   var BASE = 76;
   var catalog = {};
+  var customIds = [];
+  var deletedCustom = {};
   var state = { items: new Map(), selectedId: null };
   var zCounter = 1;
   var drag = null;
@@ -11,10 +14,15 @@
   var sharedReady = false;
   var pendingSnapshot = false;
   var sharedWaitTimer = 0;
+  var invReady = false;
+  var pendingInv = false;
+  var invWaitTimer = 0;
 
   var tree = document.getElementById("tree");
   var layer = document.getElementById("ornaments");
   var slots = document.getElementById("slots");
+  var invAdd = document.getElementById("inv-add");
+  var invFile = document.getElementById("inv-file");
   var ghost = document.getElementById("ghost");
   var toastEl = document.getElementById("toast");
   var statusEl = document.getElementById("status");
@@ -73,6 +81,19 @@
       x: (clientX - rect.left) / rect.width * 100,
       y: (clientY - rect.top) / rect.height * 100
     };
+  }
+
+  function overInventory(clientX, clientY) {
+    var panel = document.querySelector(".inventory");
+    var rect;
+    if (!panel) return false;
+    rect = panel.getBoundingClientRect();
+    return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+  }
+
+  function onMap(clientX, clientY) {
+    if (clientX < 0 || clientY < 0 || clientX > window.innerWidth || clientY > window.innerHeight) return false;
+    return !overInventory(clientX, clientY);
   }
 
   function elById(id) {
@@ -158,6 +179,8 @@
     if (!el) {
       el = buildOrnament(item);
       layer.appendChild(el);
+    } else if (catalog[item.decorId]) {
+      el.querySelector(".sprite").innerHTML = markup(catalog[item.decorId]);
     }
     place(el, item);
     el.classList.toggle("selected", state.selectedId === item.id);
@@ -388,8 +411,7 @@
     drag.moved = true;
     if (drag.kind === "new") {
       showGhost(drag.decorId, event.clientX, event.clientY);
-      point = toPercent(event.clientX, event.clientY);
-      tree.classList.toggle("drop-ready", inTree(point.x, point.y));
+      tree.classList.toggle("drop-ready", onMap(event.clientX, event.clientY));
       return;
     }
     if (drag.kind === "move") {
@@ -421,8 +443,8 @@
     if (current.kind === "new") {
       if (!current.moved) return;
       point = toPercent(event.clientX, event.clientY);
-      if (!inTree(point.x, point.y)) {
-        toast("Повесь на ёлку");
+      if (!onMap(event.clientX, event.clientY)) {
+        toast("Сюда нельзя");
         return;
       }
       commitNew(current.decorId, point.x, point.y);
@@ -440,32 +462,260 @@
     }
     item = state.items.get(current.id);
     if (!item) return;
-    if (current.kind === "move" && !inTree(item.x, item.y)) {
+    if (current.kind === "move" && !onMap(event.clientX, event.clientY)) {
       item.x = current.originX;
       item.y = current.originY;
       place(current.el, item);
-      toast("Повесь на ёлку");
+      toast("Сюда нельзя");
       return;
     }
     publish(item);
   }
 
+  function inventoryList() {
+    var list = window.TREE_DECORATIONS.slice();
+    customIds.forEach(function (id) {
+      if (catalog[id]) list.push(catalog[id]);
+    });
+    return list;
+  }
+
   function renderSlots() {
-    window.TREE_DECORATIONS.forEach(function (decor, index) {
+    slots.innerHTML = "";
+    inventoryList().forEach(function (decor) {
       var slot = document.createElement("button");
+      var remove;
       slot.type = "button";
-      slot.className = "slot" + (decor.empty ? "" : " filled");
-      if (decor.empty) {
-        slot.innerHTML = "<span>" + (index + 1) + "</span>";
-        slot.title = "Сюда можно добавить своё украшение";
-      } else {
-        slot.dataset.decorId = decor.id;
-        slot.innerHTML = markup(decor) + '<span class="sr">' + decor.name + "</span>";
-        slot.title = decor.name;
-        slot.addEventListener("pointerdown", onSlotPointerDown);
+      slot.className = "slot filled";
+      slot.dataset.decorId = decor.id;
+      slot.innerHTML = markup(decor) + '<span class="sr">' + decor.name + "</span>";
+      slot.title = decor.name;
+      slot.addEventListener("pointerdown", onSlotPointerDown);
+      if (customIds.indexOf(decor.id) >= 0) {
+        slot.classList.add("custom");
+        remove = document.createElement("span");
+        remove.className = "slot-del";
+        remove.setAttribute("role", "button");
+        remove.setAttribute("aria-label", "Удалить из инвентаря");
+        remove.textContent = "✕";
+        remove.addEventListener("pointerdown", onCustomDelete);
+        slot.appendChild(remove);
       }
       slots.appendChild(slot);
     });
+  }
+
+  function customSnapshot() {
+    return customIds.slice();
+  }
+
+  function deletedSnapshot() {
+    var list = [];
+    Object.keys(deletedCustom).forEach(function (id) {
+      list.push({ id: id, updatedAt: deletedCustom[id] });
+    });
+    return list;
+  }
+
+  function saveCustom() {
+    var list = [];
+    customIds.forEach(function (id) {
+      if (catalog[id] && catalog[id].src) list.push(catalog[id]);
+    });
+    localStorage.setItem(CUSTOM_STORAGE, JSON.stringify({
+      items: list,
+      deleted: deletedSnapshot()
+    }));
+  }
+
+  function scheduleInvPublish() {
+    if (!invReady) {
+      pendingInv = true;
+      return;
+    }
+    customIds.forEach(function (id) {
+      if (catalog[id] && catalog[id].src && catalog[id].src.indexOf("data:") === 0) {
+        sync.watchCustom(id);
+        sync.publishCustom(catalog[id]);
+      }
+    });
+    sync.publishInvIndex(customSnapshot(), deletedSnapshot());
+  }
+
+  function markInvReady() {
+    if (invReady) return;
+    invReady = true;
+    clearTimeout(invWaitTimer);
+    if (pendingInv) {
+      pendingInv = false;
+      scheduleInvPublish();
+    }
+  }
+
+  function refreshDecor(decorId) {
+    state.items.forEach(function (item) {
+      var el;
+      if (item.deleted || item.decorId !== decorId) return;
+      el = elById(item.id);
+      if (!el) return;
+      el.querySelector(".sprite").innerHTML = markup(catalog[decorId]);
+      place(el, item);
+    });
+  }
+
+  function isCustomDeleted(id, updatedAt) {
+    var stamp = deletedCustom[id];
+    if (!stamp) return false;
+    return !updatedAt || stamp >= updatedAt;
+  }
+
+  function forgetCustom(id, updatedAt, publishNow) {
+    var stamp = updatedAt || Date.now();
+    var index = customIds.indexOf(id);
+    var placed = [];
+    if (!id) return;
+    if (deletedCustom[id] && deletedCustom[id] > stamp) return;
+    deletedCustom[id] = stamp;
+    if (index >= 0) customIds.splice(index, 1);
+    state.items.forEach(function (item) {
+      if (!item.deleted && item.decorId === id) placed.push(item.id);
+    });
+    placed.forEach(removePlaced);
+    saveCustom();
+    renderSlots();
+    if (publishNow) {
+      sync.publishCustom({ id: id, deleted: true, updatedAt: stamp });
+      scheduleInvPublish();
+    }
+  }
+
+  function onCustomDelete(event) {
+    var slot = event.currentTarget.closest(".slot");
+    event.preventDefault();
+    event.stopPropagation();
+    if (!slot || !slot.dataset.decorId) return;
+    forgetCustom(slot.dataset.decorId, Date.now(), true);
+    toast("Удалено из инвентаря");
+  }
+
+  function rememberCustom(decor, publishNow) {
+    if (!decor || !decor.id) return false;
+    if (decor.deleted) {
+      forgetCustom(decor.id, decor.updatedAt || Date.now(), false);
+      return true;
+    }
+    if (!decor.src) return false;
+    if (isCustomDeleted(decor.id, decor.updatedAt)) return false;
+    if (catalog[decor.id] && catalog[decor.id].src === decor.src) {
+      if (customIds.indexOf(decor.id) < 0) customIds.push(decor.id);
+      return false;
+    }
+    catalog[decor.id] = {
+      id: decor.id,
+      name: decor.name || "Украшение",
+      src: decor.src,
+      updatedAt: decor.updatedAt || Date.now()
+    };
+    if (customIds.indexOf(decor.id) < 0) customIds.push(decor.id);
+    sync.watchCustom(decor.id);
+    saveCustom();
+    renderSlots();
+    refreshDecor(decor.id);
+    if (publishNow) scheduleInvPublish();
+    return true;
+  }
+
+  function loadCustom() {
+    var raw;
+    var list;
+    try {
+      raw = localStorage.getItem(CUSTOM_STORAGE);
+      if (!raw) return;
+      list = JSON.parse(raw);
+      if (list && list.deleted) {
+        list.deleted.forEach(function (entry) {
+          if (entry && entry.id) deletedCustom[entry.id] = entry.updatedAt || Date.now();
+        });
+      }
+      (list && list.items ? list.items : list).forEach(function (decor) { rememberCustom(decor, false); });
+    } catch (error) {
+      return;
+    }
+  }
+
+  function decorName(fileName) {
+    var name = String(fileName || "").replace(/\.[^.]+$/, "").trim();
+    if (!name) return "Украшение";
+    return name.slice(0, 40);
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("read")); };
+      reader.onload = function () {
+        var image = new Image();
+        image.onload = function () {
+          var size = 128;
+          var canvas = document.createElement("canvas");
+          var ctx = canvas.getContext("2d");
+          var scale = Math.min(1, size / Math.max(image.width, image.height));
+          var dataUrl;
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL("image/png");
+          if (dataUrl.length > 45000 && size > 72) {
+            size = 80;
+            scale = Math.min(1, size / Math.max(image.width, image.height));
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL("image/png");
+          }
+          resolve(dataUrl);
+        };
+        image.onerror = function () { reject(new Error("image")); };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function addCustomFiles(fileList) {
+    var files = [];
+    var i;
+    for (i = 0; i < fileList.length; i++) {
+      if (fileList[i] && fileList[i].type.indexOf("image/") === 0) files.push(fileList[i]);
+    }
+    if (!files.length) {
+      toast("Нужна картинка");
+      return;
+    }
+    function next(index) {
+      if (index >= files.length) {
+        toast("Добавлено в инвентарь");
+        return;
+      }
+      if (customIds.length >= 200) {
+        toast("В инвентаре больше нет места");
+        return;
+      }
+      compressImage(files[index]).then(function (src) {
+        rememberCustom({
+          id: "custom-" + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+          name: decorName(files[index].name),
+          src: src,
+          updatedAt: Date.now()
+        }, true);
+        next(index + 1);
+      }).catch(function () {
+        toast("Не получилось добавить картинку");
+        next(index + 1);
+      });
+    }
+    next(0);
   }
 
   function load() {
@@ -489,6 +739,33 @@
       if (applyItem(msg.item)) save();
       return;
     }
+    if (msg.type === "custom" && msg.decor) {
+      rememberCustom(msg.decor, false);
+      return;
+    }
+    if (msg.type === "inv-index" && msg.ids) {
+      var extra = false;
+      (msg.deleted || []).forEach(function (entry) {
+        if (entry && entry.id) forgetCustom(entry.id, entry.updatedAt || Date.now(), false);
+      });
+      msg.ids.forEach(function (id) {
+        if (isCustomDeleted(id)) return;
+        sync.watchCustom(id);
+        if (customIds.indexOf(id) < 0) customIds.push(id);
+      });
+      customIds.forEach(function (id) {
+        if (msg.ids.indexOf(id) < 0) extra = true;
+      });
+      deletedSnapshot().forEach(function (entry) {
+        var remote = (msg.deleted || []).some(function (item) { return item && item.id === entry.id; });
+        if (!remote || msg.ids.indexOf(entry.id) >= 0) extra = true;
+      });
+      saveCustom();
+      renderSlots();
+      markInvReady();
+      if (extra) scheduleInvPublish();
+      return;
+    }
     if (msg.type !== "snapshot" || !msg.items) return;
     msg.items.forEach(function (item) {
       remote.set(item.id, item);
@@ -504,10 +781,14 @@
   }
 
   function setStatus(online) {
-    if (!online) sharedReady = false;
-    else {
+    if (!online) {
+      sharedReady = false;
+      invReady = false;
+    } else {
       clearTimeout(sharedWaitTimer);
       sharedWaitTimer = setTimeout(markSharedReady, 2500);
+      clearTimeout(invWaitTimer);
+      invWaitTimer = setTimeout(markInvReady, 2500);
     }
     if (!statusEl) return;
     statusEl.textContent = online ? "Все на одной ёлке" : "Пока только у тебя";
@@ -693,19 +974,28 @@
 
   var sync = window.createTreeSync(onSyncMessage, setStatus);
 
+  loadCustom();
   renderSlots();
   buildElves();
   load();
   sync.connect();
   sharedWaitTimer = setTimeout(markSharedReady, 6000);
+  invWaitTimer = setTimeout(markInvReady, 6000);
+  if (invAdd && invFile) {
+    invAdd.addEventListener("click", function () { invFile.click(); });
+    invFile.addEventListener("change", function () {
+      addCustomFiles(invFile.files);
+      invFile.value = "";
+    });
+  }
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) placeElves(0);
   else requestAnimationFrame(animateElves);
 
   window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("pointerup", onPointerUp);
   window.addEventListener("pointercancel", onPointerUp);
-  tree.addEventListener("pointerdown", function (event) {
-    if (event.target.closest(".ornament")) return;
+  document.addEventListener("pointerdown", function (event) {
+    if (event.target.closest(".ornament, .inventory, .music, .side-elf, .slide-elf, .reindeer, .grinch-rider, .carousel-boy-red")) return;
     select(null);
   });
   document.addEventListener("keydown", function (event) {
@@ -734,11 +1024,13 @@
   var reindeerOneSound = createFadedPlayer("sounds/reindeer1.ogg", { maxVolume: 0.38 });
   var reindeerTwoSound = createFadedPlayer("sounds/reindeer2.ogg", { maxVolume: 0.38 });
   var carouselBoySound = createFadedPlayer("sounds/carousel-boy.mp3", { maxVolume: 0.62, fadeIn: 0.7, fadeOut: 0.9 });
+  var slideElfSound = createFadedPlayer("sounds/slide-elf.mp3", { maxVolume: 0.7, fadeIn: 0.15, fadeOut: 0.4 });
   var beatboxElf = document.querySelector(".side-elf.beatbox");
   var grinchRider = document.querySelector(".grinch-rider");
   var reindeerOne = document.querySelector(".reindeer-one");
   var reindeerTwo = document.querySelector(".reindeer-two");
   var carouselBoyRed = document.querySelector(".carousel-boy-red");
+  var slideElf = document.querySelector(".slide-elf");
 
   function playBeatboxSound(event) {
     event.stopPropagation();
@@ -777,6 +1069,7 @@
   bindSoundTarget(reindeerOne, reindeerOneSound);
   bindSoundTarget(reindeerTwo, reindeerTwoSound);
   bindSoundTarget(carouselBoyRed, carouselBoySound);
+  bindSoundTarget(slideElf, slideElfSound);
 
   resizeSnow();
   window.addEventListener("resize", resizeSnow);

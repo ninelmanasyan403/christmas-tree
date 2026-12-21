@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=32">
+  <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
   <div class="world">
@@ -23,6 +23,20 @@
           <stop offset="70%" stop-color="#ffe7b0" stop-opacity="0.35"/>
           <stop offset="100%" stop-color="#ffe7b0" stop-opacity="0"/>
         </radialGradient>
+        <linearGradient id="iceBlock" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f7fdff"/>
+          <stop offset="42%" stop-color="#d4eef8"/>
+          <stop offset="100%" stop-color="#9ecfe4"/>
+        </linearGradient>
+        <linearGradient id="iceChute" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e7f7fc"/>
+          <stop offset="55%" stop-color="#b7dff0"/>
+          <stop offset="100%" stop-color="#86bdd4"/>
+        </linearGradient>
+        <linearGradient id="iceSide" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#f3fbfe"/>
+          <stop offset="100%" stop-color="#a9d4e6"/>
+        </linearGradient>
       </defs>
       <rect width="1440" height="900" fill="url(#sky)"/>
       <circle cx="1180" cy="120" r="90" fill="url(#sun)"/>
@@ -189,7 +203,7 @@
         <path d="M250 620 v-70 M250 560 l-18 -22 M250 575 l16 -26 M250 548 l-8 -18"/>
         <path d="M1120 630 v-78 M1120 568 l-20 -24 M1120 582 l18 -28"/>
       </g>
-      <g class="lamp">
+      <g class="lamp" transform="translate(104 646) scale(0.84) translate(-92 -688)">
         <ellipse cx="92" cy="688" rx="22" ry="6" fill="#d5dee8"/>
         <path d="M84 686 h16 l4 -18 h-24 z" fill="#4d4036"/>
         <rect x="88" y="548" width="8" height="122" rx="3" fill="#3f342c"/>
@@ -222,6 +236,98 @@
         <ellipse cx="320" cy="820" rx="8" ry="4"/>
         <ellipse cx="338" cy="828" rx="7" ry="3.5"/>
         <ellipse cx="356" cy="834" rx="8" ry="4"/>
+      </g>
+      <g class="ice-slide" transform="translate(12 -28)">
+        <ellipse cx="148" cy="728" rx="108" ry="10" fill="#d3e5f1" opacity="0.88"/>
+        <path d="M42 718 C78 712 124 722 168 716 C196 712 220 718 236 724 C204 734 78 736 42 718 Z" fill="#f8fdff"/>
+        <path d="M204 604 L212 708" stroke="#c5e4f1" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M196 606 L204 710" stroke="#8fc4d8" stroke-width="5.4" stroke-linecap="round"/>
+        <path d="M196 606 L204 710" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>
+        <path d="M197 624 L207 623" stroke="#9ecfe4" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M198 642 L208 641" stroke="#9ecfe4" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M199 660 L209 659" stroke="#9ecfe4" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M200 678 L210 677" stroke="#9ecfe4" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M201 696 L211 695" stroke="#9ecfe4" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M197 624 L207 623" stroke="#f7fdff" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M198 642 L208 641" stroke="#f7fdff" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M199 660 L209 659" stroke="#f7fdff" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M200 678 L210 677" stroke="#f7fdff" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M201 696 L211 695" stroke="#f7fdff" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M176 606 H208 V618 H176 Z" fill="#b7dff0"/>
+        <path d="M176 606 H208" stroke="#f4fcff" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M46 694 C74 660 110 630 148 612 C166 604 180 600 194 604 L192 616 C178 614 164 618 148 626 C114 642 82 670 58 704 Z" fill="#c5e6f2"/>
+        <path d="M50 700 C78 666 112 636 150 618 C168 610 182 606 194 610 L190 624 C176 622 162 626 146 634 C112 650 82 678 60 710 Z" fill="url(#iceChute)"/>
+        <path d="M50 700 C78 666 112 636 150 618 C168 610 182 606 194 610" fill="none" stroke="#f4fcff" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M44 704 C48 694 58 692 66 698 L72 716 C60 722 48 720 44 704 Z" fill="#9ecfe4"/>
+        <ellipse cx="62" cy="722" rx="24" ry="5" fill="#ffffff" opacity="0.84"/>
+        <ellipse cx="196" cy="724" rx="28" ry="5" fill="#f4fbff" opacity="0.86"/>
+        <g class="slide-elf" role="button" tabindex="0" aria-label="Эльф на горке">
+          <animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;0.3664;0.4024;0.71;0.9596;1;1" keyTimes="0;0.06;0.3;0.34;0.56;0.82;0.88;1" path="M184 612 C164 618 140 632 116 652 C90 674 70 694 56 712 L64 726 L202 726 L202 614 L184 612"/>
+          <circle cx="0" cy="-10" r="18" fill="transparent"/>
+          <g>
+            <animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="1;1;0;0;1;1" keyTimes="0;0.3;0.33;0.87;0.9;1"/>
+            <animateTransform attributeName="transform" type="translate" dur="10s" repeatCount="indefinite" values="12 -20;12 -20;-12 -31;-12 -31;12 -20;12 -20" keyTimes="0;0.3;0.34;0.87;0.9;1"/>
+            <g>
+              <animateTransform attributeName="transform" type="scale" dur="10s" repeatCount="indefinite" values="-0.42 0.42;-0.42 0.42;0.42 0.42;0.42 0.42;-0.42 0.42;-0.42 0.42" keyTimes="0;0.3;0.34;0.87;0.9;1"/>
+              <path d="M18 28 L6 16 L20 24 Z" fill="#f0c2a8"/>
+              <path d="M40 28 L54 16 L38 24 Z" fill="#f0c2a8"/>
+              <path d="M29 4 L46 26 H12 Z" fill="#d4783a"/>
+              <path d="M10 24 h38 v6 h-38 z" fill="#fff"/>
+              <circle cx="29" cy="5" r="3.4" fill="#fff"/>
+              <ellipse cx="29" cy="34" rx="11" ry="10" fill="#ffd7c2"/>
+              <circle cx="25" cy="33" r="1.3" fill="#2c3a48"/>
+              <circle cx="33" cy="33" r="1.3" fill="#2c3a48"/>
+              <path d="M25 39 Q29 42 33 39" stroke="#d07a74" stroke-width="1.2" fill="none"/>
+              <path d="M16 44 h26 l3 16 H13 Z" fill="#d4783a"/>
+              <rect x="16" y="54" width="26" height="3.4" fill="#f2c14d"/>
+              <path d="M18 50 L6 46" stroke="#d4783a" stroke-width="5" stroke-linecap="round"/>
+              <path d="M40 50 L52 44" stroke="#d4783a" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="4" cy="45" r="3.2" fill="#ffd7c2"/>
+              <circle cx="54" cy="43" r="3.2" fill="#ffd7c2"/>
+              <path d="M20 60 L8 70" stroke="#f7f4ef" stroke-width="5" stroke-linecap="round"/>
+              <path d="M36 60 L26 72" stroke="#f7f4ef" stroke-width="5" stroke-linecap="round"/>
+              <path d="M2 72 h12" stroke="#3d2a22" stroke-width="4" stroke-linecap="round"/>
+              <path d="M20 74 h12" stroke="#3d2a22" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g>
+        <path class="ice-slide-wall" d="M50 710 C78 678 112 650 148 632 C166 624 180 620 192 624 L188 648 C176 646 162 650 146 658 C114 674 84 702 60 732 Z" fill="#7eb4c9"/>
+        <path class="ice-slide-wall" d="M54 712 C82 682 114 654 148 638 C166 630 178 626 190 630" fill="none" stroke="#eaf8fd" stroke-width="3.2" stroke-linecap="round"/>
+        <path class="ice-slide-wall" d="M56 724 C88 728 124 730 158 724 C176 720 188 714 196 706" fill="none" stroke="#6aa8be" stroke-width="2.2" opacity="0.55"/>
+        <g class="slide-elf-front" aria-hidden="true">
+          <animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;0.3664;0.4024;0.71;0.9596;1;1" keyTimes="0;0.06;0.3;0.34;0.56;0.82;0.88;1" path="M184 612 C164 618 140 632 116 652 C90 674 70 694 56 712 L64 726 L202 726 L202 614 L184 612"/>
+          <animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3;0.33;0.87;0.9;1"/>
+          <g transform="translate(-12 -31) scale(0.42 0.42)">
+            <animateTransform attributeName="transform" type="translate" dur="10s" repeatCount="indefinite" additive="sum" values="0 0;0 0;0 -3;0 0;0 -3;0 0;0 -3;0 0;0 0" keyTimes="0;0.34;0.38;0.42;0.46;0.5;0.54;0.56;1"/>
+            <path d="M18 28 L6 16 L20 24 Z" fill="#f0c2a8"/>
+            <path d="M40 28 L54 16 L38 24 Z" fill="#f0c2a8"/>
+            <path d="M29 4 L46 26 H12 Z" fill="#d4783a"/>
+            <path d="M10 24 h38 v6 h-38 z" fill="#fff"/>
+            <circle cx="29" cy="5" r="3.4" fill="#fff"/>
+            <ellipse cx="29" cy="34" rx="11" ry="10" fill="#ffd7c2"/>
+            <circle cx="25" cy="33" r="1.3" fill="#2c3a48"/>
+            <circle cx="33" cy="33" r="1.3" fill="#2c3a48"/>
+            <path d="M25 39 Q29 42 33 39" stroke="#d07a74" stroke-width="1.2" fill="none"/>
+            <path d="M16 44 h26 l3 16 H13 Z" fill="#d4783a"/>
+            <rect x="16" y="54" width="26" height="3.4" fill="#f2c14d"/>
+            <path d="M18 50 L6 46" stroke="#d4783a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M40 50 L52 44" stroke="#d4783a" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="4" cy="45" r="3.2" fill="#ffd7c2"/>
+            <circle cx="54" cy="43" r="3.2" fill="#ffd7c2"/>
+            <path class="slide-elf-leg-left" d="M20 60 L14 76" stroke="#f7f4ef" stroke-width="5" stroke-linecap="round">
+              <animate attributeName="d" dur="10s" repeatCount="indefinite" values="M20 60 L14 76;M20 60 L14 76;M20 60 L8 74;M20 60 L22 73;M20 60 L8 74;M20 60 L22 73;M20 60 L8 74;M20 60 L14 76;M20 60 L14 76" keyTimes="0;0.34;0.38;0.42;0.46;0.5;0.54;0.56;1"/>
+            </path>
+            <path class="slide-elf-leg-right" d="M36 60 L44 76" stroke="#f7f4ef" stroke-width="5" stroke-linecap="round">
+              <animate attributeName="d" dur="10s" repeatCount="indefinite" values="M36 60 L44 76;M36 60 L44 76;M36 60 L48 73;M36 60 L34 74;M36 60 L48 73;M36 60 L34 74;M36 60 L48 73;M36 60 L44 76;M36 60 L44 76" keyTimes="0;0.34;0.38;0.42;0.46;0.5;0.54;0.56;1"/>
+            </path>
+            <path d="M8 76 h12" stroke="#3d2a22" stroke-width="4" stroke-linecap="round">
+              <animate attributeName="d" dur="10s" repeatCount="indefinite" values="M8 76 h12;M8 76 h12;M2 74 h12;M16 73 h12;M2 74 h12;M16 73 h12;M2 74 h12;M8 76 h12;M8 76 h12" keyTimes="0;0.34;0.38;0.42;0.46;0.5;0.54;0.56;1"/>
+            </path>
+            <path d="M40 76 h12" stroke="#3d2a22" stroke-width="4" stroke-linecap="round">
+              <animate attributeName="d" dur="10s" repeatCount="indefinite" values="M40 76 h12;M40 76 h12;M42 73 h12;M28 74 h12;M42 73 h12;M28 74 h12;M42 73 h12;M40 76 h12;M40 76 h12" keyTimes="0;0.34;0.38;0.42;0.46;0.5;0.54;0.56;1"/>
+            </path>
+          </g>
+        </g>
       </g>
       <g class="snow-builder" transform="translate(848 568) scale(0.68)">
         <ellipse cx="46" cy="78" rx="42" ry="7" fill="#e4eef6"/>
@@ -718,20 +824,21 @@
   <aside class="inventory">
     <div class="inv-head">
       <h2>Инвентарь</h2>
-      <p>Перетащи украшение на ёлку.</p>
-      <p class="inv-invite">Пришлите будущее украшение Нинель, и оно скоро появится в инвентаре</p>
+      <p>Перетащи украшение на карту.</p>
+      <button class="inv-add" id="inv-add" type="button">Добавить своё</button>
+      <input id="inv-file" type="file" accept="image/*" multiple hidden>
     </div>
     <div class="slots" id="slots"></div>
   </aside>
 
   <button class="music" id="music" type="button" aria-pressed="false">Музыка</button>
-  <p class="toast" id="toast" hidden>Повесь на ёлку</p>
+  <p class="toast" id="toast" hidden>Сюда нельзя</p>
   <div class="ghost" id="ghost" hidden></div>
   <canvas id="snow"></canvas>
 
-  <script src="decorations.js?v=13"></script>
-  <script src="sync.js?v=7"></script>
+  <script src="decorations.js?v=14"></script>
+  <script src="sync.js?v=9"></script>
   <script src="music.js?v=6"></script>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=22"></script>
 </body>
 </html>

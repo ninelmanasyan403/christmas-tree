@@ -80,15 +80,9 @@
   var inventoryIds = ["bow", "gift", "ball-red", "ball-gold", "ball-blue", "ball-green", "ball-silver", "ball-pink", "flake", "star", "thorn", "vine", "wreath", "snowflakes", "lights", "icicles", "axe", "mandarin", "chocolates", "motherboard", "noose", "gamepad", "dildo", "spellbook", "boxers", "gpu", "potato", "bra", "garland", "keyboard", "shawarma", "panties", "herring", "fire", "brush", "garland-bows", "cat", "heart", "coin"];
   var byId = {};
   var slots = [];
-  var i;
 
   catalog.forEach(function (item) { byId[item.id] = item; });
   inventoryIds.forEach(function (id) { slots.push(byId[id]); });
-  i = slots.length;
-  while (slots.length < 50) {
-    i += 1;
-    slots.push({ id: "slot-" + i, empty: true });
-  }
 
   window.TREE_CATALOG = catalog;
   window.TREE_DECORATIONS = slots;

@@ -1,6 +1,8 @@
 (function () {
   var TOPIC_SNAP = "greent/ny2026/tree/shared/snap";
   var TOPIC_OP = "greent/ny2026/tree/shared/op";
+  var TOPIC_INV = "greent/ny2026/tree/shared/inv";
+  var TOPIC_CUSTOM = "greent/ny2026/tree/shared/custom/";
   var encoder = new TextEncoder();
   var decoder = new TextDecoder();
 
@@ -121,6 +123,7 @@
     var packetId = 1;
     var pingTimer = 0;
     var reconnectTimer = 0;
+    var watchedCustom = {};
     var bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("greent-ny2026-tree") : null;
 
     if (bc) {
@@ -158,6 +161,12 @@
           packetId += 1;
           sendRaw(buildSubscribe(TOPIC_OP, packetId));
           packetId += 1;
+          sendRaw(buildSubscribe(TOPIC_INV, packetId));
+          packetId += 1;
+          Object.keys(watchedCustom).forEach(function (id) {
+            sendRaw(buildSubscribe(TOPIC_CUSTOM + id, packetId));
+            packetId += 1;
+          });
           armPing();
         }
         return;
@@ -166,7 +175,7 @@
       try {
         var msg = JSON.parse(packet.payload);
         if (!msg) return;
-        if (msg.type === "snapshot" || msg.by !== clientId) onMessage(msg);
+        if (msg.type === "snapshot" || msg.type === "inv-index" || msg.type === "custom" || msg.by !== clientId) onMessage(msg);
       } catch (error) {
         return;
       }
@@ -223,6 +232,20 @@
       },
       publishSnapshot: function (items) {
         publish(TOPIC_SNAP, { type: "snapshot", items: items }, true);
+      },
+      publishInvIndex: function (ids, deleted) {
+        publish(TOPIC_INV, { type: "inv-index", ids: ids, deleted: deleted || [] }, true);
+      },
+      publishCustom: function (decor) {
+        publish(TOPIC_CUSTOM + decor.id, { type: "custom", decor: decor }, true);
+      },
+      watchCustom: function (id) {
+        if (!id || watchedCustom[id]) return;
+        watchedCustom[id] = true;
+        if (connected) {
+          sendRaw(buildSubscribe(TOPIC_CUSTOM + id, packetId));
+          packetId += 1;
+        }
       }
     };
   }
