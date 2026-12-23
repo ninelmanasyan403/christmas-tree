@@ -2,6 +2,7 @@
   var STORAGE = "christmas-tree-items-v1";
   var CUSTOM_STORAGE = "christmas-tree-custom-v1";
   var MAX_CUSTOM = 300;
+  var MAX_PLACED = 3000;
   var BASE = 76;
   var catalog = {};
   var customIds = [];
@@ -235,7 +236,7 @@
   function commitNew(decorId, x, y) {
     var live = 0;
     state.items.forEach(function (item) { if (!item.deleted) live += 1; });
-    if (live >= 150) {
+    if (live >= MAX_PLACED) {
       toast("На ёлке больше нет места");
       return;
     }
