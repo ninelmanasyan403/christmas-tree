@@ -613,19 +613,33 @@
     toast("Удалено из инвентаря");
   }
 
+  function isLeftoverCustom(decor) {
+    var name = decor && decor.name ? String(decor.name) : "";
+    if (customIds.indexOf(decor.id) >= 0) return false;
+    if (/^(test-|delete-me-test|delete-placed-test|pngtree-|png-transparent-tree)/.test(name)) return true;
+    return name === "ccab18621504dde667690677a92944d5" || name === "p8v99yy1fmevmpkjux0x8rrouhzqeh03" || name === "image_1";
+  }
+
   function rememberCustom(decor, publishNow) {
+    var grew = false;
     if (!decor || !decor.id) return false;
     if (decor.deleted) {
       forgetCustom(decor.id, decor.updatedAt || 0, false);
       return true;
     }
     if (!decor.src) return false;
+    if (isLeftoverCustom(decor)) return false;
     if (isCustomDeleted(decor.id, decor.updatedAt)) return false;
     if (deletedCustom[decor.id] && decor.updatedAt && decor.updatedAt > deletedCustom[decor.id]) {
       delete deletedCustom[decor.id];
     }
     if (catalog[decor.id] && catalog[decor.id].src === decor.src) {
-      if (customIds.indexOf(decor.id) < 0) customIds.push(decor.id);
+      if (customIds.indexOf(decor.id) < 0) {
+        customIds.push(decor.id);
+        saveCustom();
+        renderSlots();
+        scheduleInvPublish();
+      }
       return false;
     }
     catalog[decor.id] = {
@@ -634,12 +648,15 @@
       src: decor.src,
       updatedAt: decor.updatedAt || Date.now()
     };
-    if (customIds.indexOf(decor.id) < 0) customIds.push(decor.id);
+    if (customIds.indexOf(decor.id) < 0) {
+      customIds.push(decor.id);
+      grew = true;
+    }
     sync.watchCustom(decor.id);
     saveCustom();
     renderSlots();
     refreshDecor(decor.id);
-    if (publishNow) scheduleInvPublish();
+    if (publishNow || grew) scheduleInvPublish();
     return true;
   }
 

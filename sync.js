@@ -163,6 +163,8 @@
           packetId += 1;
           sendRaw(buildSubscribe(TOPIC_INV, packetId));
           packetId += 1;
+          sendRaw(buildSubscribe(TOPIC_CUSTOM + "#", packetId));
+          packetId += 1;
           Object.keys(watchedCustom).forEach(function (id) {
             sendRaw(buildSubscribe(TOPIC_CUSTOM + id, packetId));
             packetId += 1;
